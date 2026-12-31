@@ -63,6 +63,7 @@ export function getAllInversions(notes: Notes, voicing?: VOICING): Generator<Not
  * @returns {string}
  */
 export function getNameFromInterval(intervals: Array<Interval>, name?: string): string;
+export { groupByFret } from "./isChordDoable.js";
 export type Interval = number;
 export namespace Interval {
     let UNISON: number;

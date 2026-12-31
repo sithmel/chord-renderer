@@ -107,6 +107,22 @@ fretNormalizer(chord);
 // Result: [[1, 1], [2, 3], [3, 5]]
 ```
 
+#### `groupByFret(chord)`
+Groups fretted strings by fret, ordered by ascending fret. Guitar string numbers within each group are sorted ascending. Open (`0`), muted (`'x'`) and `null` entries are ignored.
+
+**Parameters:**
+- `chord` (Chord): Array of finger positions
+
+**Returns:**
+- `Array<[Fret, Array<Finger>]>`: Tuples of `[fret, sortedStrings]`
+
+**Example:**
+```javascript
+const chord = [[1, 3], [2, 3], [3, 4], [4, 5], [5, 5], [6, 3]];
+groupByFret(chord);
+// Result: [[3, [1, 2, 6]], [4, [3]], [5, [4, 5]]]
+```
+
 #### `generateInversions(notes)`
 Generates all possible inversions of a given voicing.
 
