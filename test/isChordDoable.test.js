@@ -32,6 +32,19 @@ describe('isChordDoable', () => {
     assert.equal(isChordDoable(chord), true);
   });
 
+  test('should return false when an open string blocks a barre to string 1', () => {
+    /** @type {Array<import("svguitar").Finger>} */
+    const chord = [[1, 0], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3]];
+    // A barre covers strings from 6 down to 1, so open string 1 blocks it (5 fingers needed).
+    assert.equal(isChordDoable(chord), false);
+  });
+
+  test('should ignore null entries', () => {
+    /** @type {Array<import("svguitar").Finger | null>} */
+    const chord = [null, [1, 3], [2, 5], null];
+    assert.equal(isChordDoable(chord), true);
+  });
+
   // Not doable - fret span too wide
   test('should return false for chord with span > 5 frets', () => {
     /** @type {Array<import("svguitar").Finger>} */

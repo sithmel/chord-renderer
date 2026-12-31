@@ -41,6 +41,62 @@ function bunchByPeriod(xs) {
   });
 }
 
+// lib/isChordDoable.js
+function groupByFret(chord) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const finger of chord) {
+    if (!finger) continue;
+    const fret = finger[1];
+    if (typeof fret !== "number") continue;
+    let strings = groups.get(fret);
+    if (!strings) {
+      strings = [];
+      groups.set(fret, strings);
+    }
+    strings.push(finger[0]);
+  }
+  return [...groups.entries()].sort((a2, b2) => a2[0] - b2[0]).map(([fret, strings]) => (
+    /** @type {[number, Array<number>]} */
+    [
+      fret,
+      strings.sort((a2, b2) => a2 - b2)
+    ]
+  ));
+}
+function isChordDoable(chord) {
+  const positions = groupByFret(chord);
+  if (positions.length <= 1) {
+    return true;
+  }
+  const frettedPositions = positions.map(([fret]) => fret).filter((f2) => f2 > 0);
+  if (frettedPositions.length > 1) {
+    if (frettedPositions[frettedPositions.length - 1] - frettedPositions[0] > 4) {
+      return false;
+    }
+  }
+  const usedStrings = /* @__PURE__ */ new Set();
+  let fingersAvailable = 4;
+  for (const [fret, strings] of positions) {
+    if (fret > 0) {
+      let canUseBarre = true;
+      for (let string = strings[strings.length - 1]; string >= 1; string--) {
+        if (usedStrings.has(string)) {
+          canUseBarre = false;
+          break;
+        }
+      }
+      fingersAvailable -= canUseBarre ? 1 : strings.length;
+      if (fingersAvailable < 0) {
+        return false;
+      }
+    }
+    for (const string of strings) {
+      usedStrings.add(string);
+    }
+  }
+  return true;
+}
+
 // lib/chord.js
 var Interval = {
   UNISON: 0,
@@ -9270,32 +9326,6 @@ function splitStringInRectangles(str) {
     }
   }
   return result;
-}
-
-// lib/isChordDoable.js
-function isChordDoable(chord) {
-  const frettedPositions = chord.filter((finger) => {
-    if (!finger) return false;
-    const fret = finger[1];
-    return fret !== 0 && fret !== "x" && typeof fret === "number";
-  }).map((finger) => (
-    /** @type {number} */
-    finger[1]
-  ));
-  if (frettedPositions.length <= 1) {
-    return true;
-  }
-  const minFret = Math.min(...frettedPositions);
-  const maxFret = Math.max(...frettedPositions);
-  const fretSpan = maxFret - minFret;
-  if (fretSpan >= 5) {
-    return false;
-  }
-  const uniqueFrets = new Set(frettedPositions);
-  if (uniqueFrets.size > 4) {
-    return false;
-  }
-  return true;
 }
 
 // docs/app.js

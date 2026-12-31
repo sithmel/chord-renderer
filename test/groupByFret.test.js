@@ -19,6 +19,17 @@ describe('groupByFret', () => {
     assert.deepEqual(groupByFret(chord), []);
   });
 
+  test('should ignore null entries', () => {
+    /** @type {Array<import("svguitar").Finger | null>} */
+    const chord = [
+      null,
+      [1, 3],
+      null,
+      [3, 3],
+    ];
+    assert.deepEqual(groupByFret(chord), [[3, [1, 3]]]);
+  });
+
   test('should group strings played on the same fret', () => {
     /** @type {Array<import("svguitar").Finger>} */
     const chord = [[1, 3], [2, 3], [3, 3], [4, 3]];
